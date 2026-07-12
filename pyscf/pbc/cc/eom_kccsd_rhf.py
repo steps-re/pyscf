@@ -952,7 +952,7 @@ def join_indices(indices, struct):
     if indices.size != struct.size:
         raise ValueError("Structure shape mismatch: expected dimension = %d, found %d" %
                          (struct.size, indices.size))
-    if (indices >= struct).all():
+    if (indices >= struct).any():
         raise ValueError("Indices are out of range")
 
     result = 0

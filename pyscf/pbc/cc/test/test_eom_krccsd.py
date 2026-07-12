@@ -120,6 +120,22 @@ def tearDownModule():
     del cell, cell_n3d, kmf, rand_kmf, rand_kmf1, rand_kmf2
 
 class KnownValues(unittest.TestCase):
+    def test_join_indices_out_of_range(self):
+        from pyscf.pbc.cc.eom_kccsd_rhf import join_indices
+        struct = np.array((10, 10, 10))
+
+        # Only the first index is out of range; must still be detected.
+        indices = np.array((10, 5, 5))
+        self.assertRaises(ValueError, join_indices, indices, struct)
+
+        # All indices out of range.
+        indices = np.array((10, 10, 10))
+        self.assertRaises(ValueError, join_indices, indices, struct)
+
+        # All indices in range must not raise.
+        indices = np.array((3, 4, 5))
+        self.assertEqual(join_indices(indices, struct), 345)
+
     def test_n3_diffuse(self):
         nk = (1, 1, 2)
         ehf_bench = -6.1870676561720721
