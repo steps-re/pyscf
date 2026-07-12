@@ -2337,7 +2337,7 @@ def memory_estimate_log_uccsdt(mycc):
         else:
             diis_memory = (nocca * (nocca - 1) // 2 * nvira * (nvira - 1) // 2
                         + nocca * nvira * noccb * nvirb
-                        + noccb * (nvirb - 1) // 2 * nvirb * (nvirb - 1) // 2) * 8 * mycc.diis_space * 2
+                        + noccb * (noccb - 1) // 2 * nvirb * (nvirb - 1) // 2) * 8 * mycc.diis_space * 2
         log.info('    DIIS memory             %8s', format_size(diis_memory))
     else:
         diis_memory = 0.0

@@ -68,6 +68,44 @@ def tearDownModule():
 
 class KnownValues(unittest.TestCase):
 
+    def test_memory_estimate_log_diis_formula(self):
+        # The non-do_diis_max_t branch of the DIIS memory estimate used a
+        # garbled formula for the t2bb term:
+        #   noccb * (nvirb - 1) // 2 * nvirb * (nvirb - 1) // 2
+        # instead of the pattern used for t2aa a couple lines above:
+        #   noccb * (noccb - 1) // 2 * nvirb * (nvirb - 1) // 2
+        # This only feeds a logged diagnostic number, so check the
+        # formula directly with asymmetric occ/vir counts where the two
+        # expressions disagree.
+        import io
+        nocca, nvira, noccb, nvirb = 5, 8, 4, 7
+
+        class _Stub:
+            pass
+        mycc = _Stub()
+        mycc.stdout = io.StringIO()
+        mycc.verbose = 4
+        mycc.nocc = (nocca, noccb)
+        mycc.nmo = (nocca + nvira, noccb + nvirb)
+        mycc.do_tri_max_t = False
+        mycc.einsum_backend = 'numpy'
+        mycc.incore_complete = True
+        mycc.do_diis_max_t = False
+        mycc.diis_space = 6
+        mycc.max_memory = 1e9
+
+        uccsdt.memory_estimate_log_uccsdt(mycc)
+        out = mycc.stdout.getvalue()
+
+        t2aa = nocca * (nocca - 1) // 2 * nvira * (nvira - 1) // 2
+        t2ab = nocca * nvira * noccb * nvirb
+        t2bb = noccb * (noccb - 1) // 2 * nvirb * (nvirb - 1) // 2
+        expected = (t2aa + t2ab + t2bb) * 8 * mycc.diis_space * 2
+        expected_str = uccsdt.format_size(expected)
+
+        line = [l for l in out.splitlines() if 'DIIS memory' in l][0]
+        self.assertIn(expected_str, line)
+
     def test_rccsdt_s0(self):
         mf = scf.RHF(mol).run()
         myrcc = cc.RCCSDT(mf, compact_tamps=False).run(conv_tol=1e-10)
