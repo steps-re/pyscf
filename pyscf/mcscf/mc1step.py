@@ -814,7 +814,7 @@ class CASSCF(casci.CASBase):
         log.info('kf_trust_region = %g', self.kf_trust_region)
         log.info('kf_interval = %d', self.kf_interval)
         log.info('ci_response_space = %d', self.ci_response_space)
-        log.info('ci_grad_trust_region = %d', self.ci_grad_trust_region)
+        log.info('ci_grad_trust_region = %g', self.ci_grad_trust_region)
         log.info('with_dep4 %d', self.with_dep4)
         log.info('natorb = %s', self.natorb)
         log.info('canonicalization = %s', self.canonicalization)

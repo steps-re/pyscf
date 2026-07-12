@@ -218,6 +218,22 @@ class KnownValues(unittest.TestCase):
     def test_grad(self):
         self.assertAlmostEqual(abs(mc0.get_grad()).max(), 0, 4)
 
+    def test_dump_flags_ci_grad_trust_region(self):
+        # ci_grad_trust_region defaults to a float (3.0); dump_flags used
+        # '%d' to format it, which truncates any fractional part in the
+        # log output (e.g. 3.5 -> 3), misreporting the actual parameter.
+        import io
+        mc2 = mcscf.CASSCF(m, 4, 4)
+        mc2.ci_grad_trust_region = 3.5
+        buf = io.StringIO()
+        mc2.stdout = buf
+        mc2.verbose = 4
+        mc2.dump_flags()
+        out = buf.getvalue()
+        lines = [l for l in out.splitlines() if 'ci_grad_trust_region' in l]
+        self.assertEqual(len(lines), 1)
+        self.assertIn('3.5', lines[0])
+
     def test_external_fcisolver(self):
         fcisolver1 = fci.direct_spin1.FCISolver(mol)
         class FCI_as_DMRG(fci.direct_spin1.FCISolver):
