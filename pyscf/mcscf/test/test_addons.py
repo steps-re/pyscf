@@ -334,6 +334,19 @@ class KnownValues(unittest.TestCase):
 
         mc.cas_natorb()
 
+    def test_state_average_mix_base_class(self):
+        # StateAverageMixFCISolver._base_class must resolve the base class
+        # of the mixed-in fcisolvers via .__class__.__base__, not by
+        # accessing .__base__ directly on an instance (which only exists
+        # on class objects, not instances).
+        solver1 = fci.FCI(mol)
+        solver1.spin = 0
+        solver2 = fci.FCI(mol, singlet=False)
+        solver2.spin = 2
+        mc = mcscf.CASSCF(mfr, 4, 4)
+        mc = mc.state_average_mix_([solver1, solver2], (0.5, 0.5))
+        self.assertEqual(mc.fcisolver._base_class, fci.direct_spin1.FCISolver)
+
     def test_state_average_mix_fci_dmrg(self):
         fcisolver1 = fci.direct_spin0_symm.FCISolver(mol)
         class FCI_as_DMRG(fci.direct_spin0_symm.FCISolver):

@@ -1236,7 +1236,7 @@ class StateAverageMixFCISolver(StateAverageFCISolver):
 
     @property
     def _base_class (self):
-        return self.fcisolvers[0].__base__
+        return self.fcisolvers[0].__class__.__base__
 
     # MRH 06/24/2020: I need these functions in newton_casscf!
     # TODO: handle things like linkstr somehow (variables that
