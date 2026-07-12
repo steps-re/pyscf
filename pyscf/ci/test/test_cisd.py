@@ -27,6 +27,24 @@ from pyscf import ao2mo
 
 
 class KnownValues(unittest.TestCase):
+    def test_dump_flags_lindep(self):
+        # self.lindep defaults to a small float (1e-14); dump_flags used
+        # '%d' to format it, which silently truncates a small float to 0
+        # instead of showing the real value. It should use '%g' like the
+        # other float attributes logged nearby (e.g. conv_tol).
+        import io
+        mol = gto.M(atom='H 0 0 0; H 0 0 0.74', basis='sto-3g', verbose=0)
+        mf = scf.RHF(mol).run()
+        myci = ci.CISD(mf)
+        buf = io.StringIO()
+        myci.stdout = buf
+        myci.verbose = 4
+        myci.dump_flags()
+        out = buf.getvalue()
+        lindep_lines = [l for l in out.splitlines() if 'lindep' in l]
+        self.assertEqual(len(lindep_lines), 1)
+        self.assertIn(str(myci.lindep), lindep_lines[0])
+
     def test_contract(self):
         mol = gto.M()
         mol.nelectron = 6

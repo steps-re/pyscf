@@ -916,7 +916,7 @@ class CISD(lib.StreamObject):
         log.info('conv_tol = %g', self.conv_tol)
         log.info('max_cycle = %d', self.max_cycle)
         log.info('max_space = %d', self.max_space)
-        log.info('lindep = %d', self.lindep)
+        log.info('lindep = %g', self.lindep)
         log.info('nroots = %d', self.nroots)
         log.info('max_memory %d MB (current use %d MB)',
                  self.max_memory, lib.current_memory()[0])
