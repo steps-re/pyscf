@@ -887,8 +887,6 @@ def conc_mol(mol1, mol2):
     mol3._pseudo.update(mol1._pseudo)
     mol3._ecp.update(mol2._ecp)
     mol3._ecp.update(mol1._ecp)
-    mol3._pseudo.update(mol2._pseudo)
-    mol3._pseudo.update(mol1._pseudo)
     mol3.basis = mol3._basis
     mol3.ecp = mol3._ecp
     mol3.pseudo = mol3._pseudo
@@ -1048,9 +1046,7 @@ def make_env(atoms, basis, pre_env=[], nucmod={}, nucprop={}):
 
         nuclear_model = NUC_POINT
         if nucmod:
-            if nucmod is None:
-                nuclear_model = NUC_POINT
-            elif isinstance(nucmod, (int, str, types.FunctionType)):
+            if isinstance(nucmod, (int, str, types.FunctionType)):
                 nuclear_model = _parse_nuc_mod(nucmod)
             elif ia+1 in nucmod:
                 nuclear_model = _parse_nuc_mod(nucmod[ia+1])
