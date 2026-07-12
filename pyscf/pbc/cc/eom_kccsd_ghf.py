@@ -1919,9 +1919,8 @@ class _IMDS:
         kconserv = self.kconserv
         t1, t2, eris = self.t1, self.t2, self.eris
 
-        # FIXME DELETE WOOOO
-        # 0 or 1 virtuals
-        self.Woooo = imd.Woooo(self._cc, t1, t2, eris, kconserv)
+        # Woooo is not used by any EA matvec/diag routine (only IP and EE
+        # need it); computing it here was pure overhead.
         # 3 or 4 virtuals
         self.Wvovv = imd.Wvovv(self._cc, t1, t2, eris, kconserv)
         self.Wvvvv = imd.Wvvvv(self._cc, t1, t2, eris, kconserv)
